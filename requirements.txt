@@ -1,0 +1,14 @@
+# PyTorch est installe a part (voir README) : pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+segmentation-models-pytorch
+albumentations
+opencv-python
+numpy
+pandas
+matplotlib
+pyyaml
+tqdm
+torchinfo
+gradio
+huggingface_hub
+jupyter
+timm
