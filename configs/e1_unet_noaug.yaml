@@ -1,0 +1,4 @@
+name: e1_unet_noaug
+model: unet_resnet34
+loss: bce_dice
+augment: false

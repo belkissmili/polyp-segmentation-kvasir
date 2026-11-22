@@ -1,0 +1,4 @@
+name: e4_segformer_aug
+model: segformer_b0
+loss: bce_dice
+augment: true
