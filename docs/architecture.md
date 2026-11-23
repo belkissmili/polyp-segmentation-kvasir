@@ -1,13 +1,17 @@
 # Architecture : dimensions reelles des tenseurs (sans batch)
 
-Mesure par hooks (352 px = profil GPU ; 256 px = profil CPU et valeurs de reference du cahier des charges).
+**Resolution reellement utilisee pour l'entrainement et l'evaluation de tous les modeles (E1 a E6) : 352 x 352 (profil GPU).** Les sections 1 et 2 ci-dessous sont donc la reference.
+
+Les sections 3 et 4 (256 x 256, profil CPU) ne servent qu'a confirmer les dimensions attendues par le cahier des charges ; aucun modele presente n'a ete entraine a cette taille.
+
+Mesure par hooks, entree RGB normalisee ImageNet.
 
 Perte : `L = 0,5 * BCEWithLogits + 0,5 * DiceLoss(binary)`.
 
-Schema : `architecture_schema.png`.
+Schema (dimensions a 352 px) : `architecture_schema.png`.
 
 
-## unet_resnet34 - entree 352x352
+## 1. U-Net ResNet34 - 352x352 (RESOLUTION D'ENTRAINEMENT)
 
 | etape | forme (C,H,W) |
 |---|---|
@@ -29,7 +33,7 @@ Schema : `architecture_schema.png`.
 
 Parametres : 24.44 M
 
-## segformer_b0 - entree 352x352
+## 2. SegFormer MiT-B0 - 352x352 (RESOLUTION D'ENTRAINEMENT)
 
 | etape | forme (C,H,W) |
 |---|---|
@@ -46,7 +50,7 @@ Parametres : 24.44 M
 
 Parametres : 3.71 M
 
-## unet_resnet34 - entree 256x256
+## 3. U-Net ResNet34 - 256x256 (reference cahier des charges / profil CPU)
 
 | etape | forme (C,H,W) |
 |---|---|
@@ -68,7 +72,7 @@ Parametres : 3.71 M
 
 Parametres : 24.44 M
 
-## segformer_b0 - entree 256x256
+## 4. SegFormer MiT-B0 - 256x256 (profil CPU)
 
 | etape | forme (C,H,W) |
 |---|---|

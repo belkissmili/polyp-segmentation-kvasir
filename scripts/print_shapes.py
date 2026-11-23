@@ -34,12 +34,20 @@ def trace(name: str, size: int) -> list[str]:
 
 def main():
     md = ["# Architecture : dimensions reelles des tenseurs (sans batch)\n",
-          "Mesure par hooks (352 px = profil GPU ; 256 px = profil CPU et valeurs de reference du cahier des charges).\n",
+          "**Resolution reellement utilisee pour l'entrainement et l'evaluation de tous les modeles "
+          "(E1 a E6) : 352 x 352 (profil GPU).** Les sections 1 et 2 ci-dessous sont donc la reference.\n",
+          "Les sections 3 et 4 (256 x 256, profil CPU) ne servent qu'a confirmer les dimensions attendues par le "
+          "cahier des charges ; aucun modele presente n'a ete entraine a cette taille.\n",
+          "Mesure par hooks, entree RGB normalisee ImageNet.\n",
           "Perte : `L = 0,5 * BCEWithLogits + 0,5 * DiceLoss(binary)`.\n",
-          "Schema : `architecture_schema.png`.\n"]
-    for size, name in [(352, "unet_resnet34"), (352, "segformer_b0"), (256, "unet_resnet34"), (256, "segformer_b0")]:
+          "Schema (dimensions a 352 px) : `architecture_schema.png`.\n"]
+    plan = [(352, "unet_resnet34", "1. U-Net ResNet34 - 352x352 (RESOLUTION D'ENTRAINEMENT)"),
+            (352, "segformer_b0", "2. SegFormer MiT-B0 - 352x352 (RESOLUTION D'ENTRAINEMENT)"),
+            (256, "unet_resnet34", "3. U-Net ResNet34 - 256x256 (reference cahier des charges / profil CPU)"),
+            (256, "segformer_b0", "4. SegFormer MiT-B0 - 256x256 (profil CPU)")]
+    for size, name, title in plan:
         rows = trace(name, size)
-        md += [f"\n## {name} - entree {size}x{size}\n", "| etape | forme (C,H,W) |", "|---|---|"] + rows
+        md += [f"\n## {title}\n", "| etape | forme (C,H,W) |", "|---|---|"] + rows
         n = sum(p.numel() for p in build_model(name, pretrained=False).parameters())
         md.append(f"\nParametres : {n / 1e6:.2f} M")
         print(name, size, "\n" + "\n".join(rows))

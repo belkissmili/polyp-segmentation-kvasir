@@ -111,3 +111,25 @@ apres correctif : Dice 0,9220 | IoU 0,8682   (352 px lu dans meta.json) = identi
 Temps d'inférence CPU : ~127 ms/image (contre ~14 ms sur GPU). Le problème est résolu pour l'évaluation, la vidéo et la démo.
 
 *Incident de manipulation (23/11/2026)* : en dédoublonnant `results/metrics.csv` sur (`experiment`, `split`), j'ai supprimé par erreur 4 lignes légitimes (les variantes TTA/min-area de la validation partagent le même nom `e2_unet_aug_val_probe`). Fichier restauré depuis `git show HEAD:results/metrics.csv` puis complété avec les 2 lignes CPU : 14 + 2 = 16 lignes, aucune valeur modifiée.
+
+## D7 — Masques JPEG non binaires (valeurs parasites)
+**1. Problème** : les masques de vérité terrain de Kvasir-SEG ne sont pas binaires, alors que la perte, le Dice et l'IoU supposent des masques {0,1}.
+
+**2. Comportement observé** (`python -m scripts.inspect_masks` → `results/mask_values.txt`, copie dans `docs/captures/D7_masques_valeurs.txt`) :
+```
+Kvasir-SEG (JPEG)    : 19 valeurs distinctes (0 à 255) ; 1000 masques sur 1000 contiennent des valeurs
+                       intermediaires (0<v<255), 0,767 % des pixels en moyenne
+CVC-ClinicDB (PNG)   : 114 valeurs distinctes ; 138 masques sur 612 contiennent des valeurs intermediaires
+```
+
+**3. Causes possibles** : la compression JPEG avec perte (blocs 8×8) crée des valeurs de transition autour du contour du polype ; pour CVC-ClinicDB (PNG, sans perte), la cause n'est pas vérifiée (hypothèse : redimensionnement ou anti-crénelage lors de la création des masques).
+
+**4. Solutions envisagées** : (a) considérer tout pixel non nul comme polype (rejeté : épaissit systématiquement le contour) ; (b) seuil à 127 (retenu, `src/dataset.py::read_mask`, conforme au cahier des charges) ; (c) convertir les masques en PNG propres (rejeté : modifierait les données d'origine). L'interpolation du masque lors du redimensionnement est « plus proche voisin », pour ne pas recréer de valeurs intermédiaires.
+
+**5. Résultat (avant / après seuil, mesuré)** :
+```
+Kvasir-SEG   : surface moyenne 15,782 % (pixel > 0)   ->  15,391 % (pixel > 127) ; valeurs uniques apres seuil : [0, 1]
+CVC-ClinicDB : surface moyenne  9,300 % (pixel > 0)   ->   9,166 % (pixel > 127) ; valeurs uniques apres seuil : [0, 1]
+```
+Sans seuil, la surface des polypes serait surestimée de +0,39 point de % (Kvasir) et les masques ne seraient pas binaires. `scripts/check_augment.py` vérifie en plus que les masques augmentés ne contiennent que {0, 1}.
+*Remarque* : ce comportement était anticipé par le cahier des charges (seuil à 127) ; il a été vérifié et quantifié ici plutôt que découvert à la suite d'un plantage.

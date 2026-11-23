@@ -3,13 +3,19 @@ valeurs distinctes sur l'ensemble : 19 (min 0, max 255)
 masques contenant des valeurs intermediaires (0<v<255) : 1000
 part moyenne de pixels intermediaires par masque : 0.767 %
 nb de formes differentes : 333
-pixels > 127 (polype apres seuil) en moyenne : voir results/kvasir_stats.json (surface %)
+AVANT seuil (pixel > 0 = polype)  : surface moyenne 15.782 % de l'image
+APRES seuil (pixel > 127 = polype): surface moyenne 15.391 % de l'image
+exces de surface sans seuil : +0.391 point(s) de % en moyenne
+valeurs uniques apres seuil : [0, 1]
 
 ## CVC-ClinicDB (PNG) (612 masques)
 valeurs distinctes sur l'ensemble : 114 (min 0, max 255)
 masques contenant des valeurs intermediaires (0<v<255) : 138
 part moyenne de pixels intermediaires par masque : 0.135 %
 nb de formes differentes : 1
-pixels > 127 (polype apres seuil) en moyenne : voir results/kvasir_stats.json (surface %)
+AVANT seuil (pixel > 0 = polype)  : surface moyenne 9.300 % de l'image
+APRES seuil (pixel > 127 = polype): surface moyenne 9.166 % de l'image
+exces de surface sans seuil : +0.134 point(s) de % en moyenne
+valeurs uniques apres seuil : [0, 1]
 
 Conclusion : le seuil a 127 (src/dataset.py::read_mask) binarise ces valeurs en {0,1}.
