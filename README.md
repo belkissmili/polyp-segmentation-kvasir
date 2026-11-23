@@ -1,38 +1,52 @@
-# Segmentation automatique des polypes colorectaux (coloscopie)
+# Repérer les polypes colorectaux sur des images de coloscopie
 
-Projet de Vision par ordinateur avancée (3ᵉ année ingénieur). Entrée : une image RGB de coloscopie.
-Sortie : un masque binaire (1 = polype), une superposition masque + contour et la surface du polype en %.
+Un polype est une petite excroissance de la paroi du côlon. La plupart sont bénins, mais certains évoluent en cancer, d'où l'intérêt de les repérer tôt. Dans ce projet de Vision par ordinateur avancée (3ᵉ année d'ingénieur), nous avons appris à un réseau de neurones à **dessiner le contour d'un polype** sur une image de coloscopie.
 
-> **Outil de recherche, pas un dispositif médical.**
+- **Entrée** : une image RGB de coloscopie.
+- **Sortie** : un masque binaire (1 = polype), une superposition masque + contour, et la surface du polype en % de l'image.
 
-## Résultats (tous issus de `results/metrics.csv`)
+Nous avons mis face à face deux familles de modèles : un **U-Net avec encodeur ResNet34** (réseau convolutif, la référence classique) et un **SegFormer MiT-B0** (Transformer, plus récent et plus léger), pour voir lequel s'en sort le mieux, et surtout **pourquoi**.
 
-Kvasir-SEG, jeu de test (100 images, graine 42, seuil 0,5, prédictions remises à la taille d'origine) :
+> **C'est un outil de recherche et d'enseignement, pas un dispositif médical.** Il ne doit jamais servir à poser un diagnostic.
 
-| Exp. | Modèle | Perte | Aug. | Dice | IoU | Précision | Rappel | Temps/image* |
+## Version
+
+- **Version : v1.0** (tag git).
+- **Commit de référence du code et des résultats : `ec354c2f07a629c4fc96c54b8fc65cf697bb8993`** (`ec354c2`). Tous les chiffres de ce document viennent des fichiers de `results/` à ce commit. Le tag `v1.0` est posé sur le commit suivant, qui ne change que ce README (un commit ne peut pas contenir son propre hash).
+- Pour retrouver exactement cette version : `git clone https://github.com/belkissmili/polyp-segmentation-kvasir.git` puis `git checkout v1.0`.
+- Poids des modèles : pas encore publiés.
+
+## Ce que nous avons trouvé
+
+Nous avons testé six expériences (E1 à E6). Toutes les évaluations sont faites sur les **100 images de test de Kvasir-SEG** (graine 42, seuil 0,5), avec des prédictions remises à la taille d'origine de l'image, sauf E6 qui utilise un autre jeu de données. Le **Dice** et l'**IoU** mesurent le recouvrement entre le masque prédit et celui du médecin : 1 = identiques, 0 = rien en commun.
+
+| Exp. | Modèle | Perte | Augmentations | Dice | IoU | Précision | Rappel | Temps/image* |
 |---|---|---|---|---|---|---|---|---|
 | E1 | U-Net ResNet34 | BCE+Dice | non | 0,839 ± 0,216 | 0,766 | 0,894 | 0,853 | 12,6 ms |
 | E2 | U-Net ResNet34 | BCE+Dice | oui | **0,885 ± 0,171** | **0,823** | 0,916 | 0,902 | 13,8 ms |
-| E3 | U-Net ResNet34 | BCE | oui | 0,867 ± 0,182 | 0,800 | 0,890 | 0,903 | 13,8 ms |
+| E3 | U-Net ResNet34 | BCE seule | oui | 0,867 ± 0,182 | 0,800 | 0,890 | 0,903 | 13,8 ms |
 | E4 | SegFormer B0 | BCE+Dice | oui | 0,884 ± 0,158 | 0,818 | 0,910 | 0,889 | 11,8 ms |
 | E5 | E2 + TTA | — | — | 0,890 ± 0,171 | 0,831 | 0,917 | 0,909 | 45,5 ms |
 
-\* RTX 3050 Ti Laptop (4 Go), sans le chargement de l'image. ± = écart-type entre images.
+\* Mesuré sur une RTX 3050 Ti Laptop (4 Go), sans le chargement de l'image. Le ± est l'écart-type entre les images.
 
-Objectifs : Dice ≥ 0,85 et IoU ≥ 0,75 → **atteints** (E2 : 0,885 / 0,823).
+**Objectifs** : Dice ≥ 0,85 et IoU ≥ 0,75. Ils sont **atteints** (E2 : 0,885 / 0,823).
 
-**Généralisation sans réentraînement sur CVC-ClinicDB (612 images)** : E2 Dice 0,844 / IoU 0,770 ; E4 Dice 0,837 / IoU 0,758.
-La perte de ~0,04 de Dice par rapport à Kvasir-SEG montre un décalage de domaine modéré.
+**E6, test externe** : nous avons aussi essayé les modèles, sans réentraînement, sur **CVC-ClinicDB** (612 images d'une autre source). E2 obtient un Dice de 0,844 (IoU 0,770), E4 un Dice de 0,837 (IoU 0,758). On perd environ 0,04 de Dice par rapport à Kvasir-SEG : le modèle généralise plutôt bien, avec un décalage de domaine modéré.
 
-Constats honnêtes :
-- Les augmentations apportent le gain le plus net (E1 → E2 : +0,046 de Dice).
-- BCE+Dice est meilleure que BCE seule (+0,018), avec un rappel équivalent.
-- U-Net et SegFormer sont statistiquement équivalents sur 100 images (erreur standard ≈ 0,017), SegFormer étant plus léger.
-- Le TTA (+0,005) et la suppression des petites composantes n'apportent pas de gain fiable : la validation ne les confirme pas (`results/metrics.csv`, lignes `*_val_probe`).
-- Dice sur les petits polypes (< 5 % de l'image, n = 23) : 0,876 (E2) contre 0,887 pour les grands.
-- Comparaison avec la littérature : voir le tableau ci-dessous. Les protocoles diffèrent, elle n'est donc qu'indicative.
+![Comparaison des expériences](results/figures/comparaison_modeles.png)
 
-### Comparaison avec la littérature (Kvasir-SEG, jeu de test)
+### Ce que nous en retenons, sans enjoliver
+
+- **Les augmentations de données font le plus gros effet** (E1 → E2 : +0,046 de Dice). Avec seulement 800 images d'entraînement, montrer des versions retournées, tournées ou éclaircies des mêmes images aide beaucoup.
+- **BCE+Dice vaut mieux que BCE seule** (+0,018). Le Dice pousse le modèle à bien couvrir le polype entier, et pas seulement à classer les pixels un par un.
+- **U-Net et SegFormer font jeu égal** sur 100 images (l'erreur standard est d'environ 0,017, donc 0,001 d'écart ne veut rien dire). L'avantage de SegFormer est ailleurs : il est plus léger.
+- **Le TTA et la suppression des petites taches n'apportent pas de gain fiable.** Le TTA (prédire sur l'image et ses versions retournées, puis moyenner) donne +0,005 sur le test, mais la validation ne le confirme pas (`results/metrics.csv`, lignes `*_val_probe`). Il coûte aussi 3 à 4 fois plus de temps.
+- **Les petits polypes (< 5 % de l'image, n = 23)** ne sont pas plus mal segmentés qu'on ne le craignait : Dice de 0,876 (E2) contre 0,887 pour les grands.
+
+Les autres figures (courbes d'apprentissage, meilleurs et pires cas, cartes d'erreurs, Dice selon la taille) sont dans `results/figures/`. Le schéma d'architecture est `docs/architecture_schema.png` et les dimensions mesurées des tenseurs sont dans `docs/architecture.md`.
+
+### Et par rapport à la littérature ?
 
 | Méthode | Dice | IoU | Taille d'entrée | Protocole de découpage |
 |---|---|---|---|---|
@@ -44,21 +58,19 @@ Constats honnêtes :
 | **Notre E4** (SegFormer B0 + aug.) | 0,884 | 0,818 | 352×352 | Kvasir-SEG seul, 800 / 100 / 100, graine 42 |
 
 ¹ Jha et al., *Kvasir-SEG: A Segmented Polyp Dataset*, MMM 2020, Tableau 1, ligne « Test » : Dice 0,787763, IoU moyen 0,777771 (arXiv 1911.07069).
-² Fan et al., *PraNet: Parallel Reverse Attention Network for Polyp Segmentation*, MICCAI 2020, Tableau 1, colonne Kvasir : mean Dice / mean IoU (arXiv 2006.11392). Valeurs relues dans l'article original ; elles sont identiques à celles du tableau reproduit sur [PMC9867760](https://pmc.ncbi.nlm.nih.gov/articles/PMC9867760/table/Tab2), page que je n'ai pas pu ouvrir (contrôle anti-robot).
+² Fan et al., *PraNet: Parallel Reverse Attention Network for Polyp Segmentation*, MICCAI 2020, Tableau 1, colonne Kvasir : mean Dice / mean IoU (arXiv 2006.11392). Valeurs relues dans l'article original ; elles sont identiques à celles du tableau reproduit sur [PMC9867760](https://pmc.ncbi.nlm.nih.gov/articles/PMC9867760/table/Tab2), page que nous n'avons pas pu ouvrir (contrôle anti-robot).
 
-**Pourquoi la comparaison n'est qu'indicative** :
-- Les découpages ne sont pas les mêmes : chaque article tire au hasard ses 10 % de test (graine non publiée) ; nous avons nos propres 100 images, tirées avec la graine 42.
-- Avec seulement ~100 images de test, l'erreur standard sur le Dice est d'environ 0,017 (écart-type par image ≈ 0,17 ; `results/metrics.csv`) : des écarts de quelques millièmes ne sont pas significatifs.
-- D'après l'article de PraNet, les images de Kvasir et de CVC-ClinicDB y sont découpées ensemble en 80 / 10 / 10 %. Notre entraînement n'utilise que Kvasir-SEG et nos tailles d'entrée, augmentations et pertes diffèrent.
-- Nous calculons le Dice et l'IoU image par image, à la taille d'origine, puis nous en faisons la moyenne ; le détail de calcul des autres articles n'est pas toujours précisé.
+**Il faut lire ce tableau avec prudence**, il n'est qu'indicatif :
+- Les découpages ne sont pas les mêmes. Chaque article tire au hasard ses 10 % de test (graine non publiée) ; nous avons nos propres 100 images, tirées avec la graine 42.
+- Avec ~100 images de test, l'erreur standard sur le Dice est d'environ 0,017 : des écarts de quelques millièmes ne sont pas significatifs.
+- D'après l'article de PraNet, les images de Kvasir et de CVC-ClinicDB y sont découpées ensemble. Nous n'entraînons que sur Kvasir-SEG, et nos tailles d'entrée, augmentations et pertes sont différentes.
+- Nous calculons le Dice et l'IoU image par image, à la taille d'origine, puis nous faisons la moyenne. Les autres articles ne précisent pas toujours leur calcul.
 
-**Ce que nous ne comparons pas** : notre évaluation sur CVC-ClinicDB (E6, ci-dessus) est un **test externe** (aucune image de CVC-ClinicDB à l'entraînement). Dans le protocole de PraNet, ce jeu entre dans le découpage d'entraînement/test ; leurs scores sur ClinicDB ne sont donc pas comparables aux nôtres, et nous ne les reproduisons pas.
+**Ce que nous ne comparons pas** : notre E6 sur CVC-ClinicDB est un test **externe** (aucune de ses images n'a servi à l'entraînement). Dans le protocole de PraNet, ce jeu entre dans l'entraînement et le test ; leurs scores sur ClinicDB ne sont donc pas comparables aux nôtres, et nous ne les reproduisons pas.
 
-Figures : `results/figures/` (courbes, comparaison, meilleurs/pires cas, cartes d'erreurs, Dice selon la taille). Schéma d'architecture : `docs/architecture_schema.png` ; dimensions mesurées des tenseurs : `docs/architecture.md`.
+**Vérification sur CPU** : l'évaluation de E2 sur CPU donne exactement les mêmes scores qu'avec le GPU (validation : Dice 0,9220), à ~127 ms par image au lieu de ~14 ms (`results/metrics.csv`, lignes `*_cpu_*`, et `docs/DIFFICULTES.md` D6). Nous n'avons **pas testé sous Linux** : le code utilise `pathlib` et aucun chemin en dur, mais ce n'est pas vérifié.
 
-**Vérification CPU** : sur CPU, l'évaluation de E2 donne exactement les mêmes scores qu'avec le GPU (validation : Dice 0,9220), à ~127 ms/image au lieu de ~14 ms (`results/metrics.csv`, lignes `*_cpu_*` ; voir `docs/DIFFICULTES.md` D6). Le projet n'a pas été testé sous Linux (code écrit avec `pathlib` et sans chemin en dur).
-
-## Installation (Windows / Linux)
+## Installation (testé sous Windows avec GPU ; CPU possible)
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate         # Linux : source .venv/bin/activate
@@ -68,41 +80,51 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
 python scripts/check_env.py
 ```
-Versions exactes utilisées : `requirements-lock.txt` (torch 2.6.0+cu124, segmentation-models-pytorch 0.6.0, albumentations 2.0.8, Python 3.12.10).
 
-## Données
+Les versions exactes que nous avons utilisées sont dans `requirements-lock.txt` (torch 2.6.0+cu124, segmentation-models-pytorch 0.6.0, albumentations 2.0.8, Python 3.12.10).
 
-- **Kvasir-SEG** (1000 images + masques) : https://datasets.simula.no/kvasir-seg/ — usage recherche/enseignement. Jha et al., MMM 2020.
-- **CVC-ClinicDB** (612 images, test externe uniquement) : miroir https://huggingface.co/datasets/berkaytrhn/cvc-clinicdb. Bernal et al., 2015. Licence : non vérifiée par nous, à consulter sur la page du jeu de données avant toute réutilisation.
+## Les données
+
+Nous ne redistribuons **aucune image** : il faut les télécharger vous-même depuis leur source. Elles ne sont pas dans ce dépôt.
+
+- **Kvasir-SEG** (1000 images + masques) : https://datasets.simula.no/kvasir-seg/ — usage recherche et enseignement. Jha et al., MMM 2020.
+- **CVC-ClinicDB** (612 images, utilisé uniquement en test externe) : miroir https://huggingface.co/datasets/berkaytrhn/cvc-clinicdb. Bernal et al., 2015. Nous n'avons pas vérifié sa licence : consultez la page du jeu de données avant toute réutilisation.
 
 ```bash
 python scripts/download_data.py        # Kvasir-SEG -> data/raw/
-# CVC-ClinicDB : python -c "from huggingface_hub import snapshot_download as s; s('berkaytrhn/cvc-clinicdb', repo_type='dataset', local_dir='data/raw/CVC-ClinicDB', allow_patterns=['*.png'])"
-python -m scripts.make_splits          # data/splits/*.csv (800/100/100, graine 42)
+# CVC-ClinicDB :
+python -c "from huggingface_hub import snapshot_download as s; s('berkaytrhn/cvc-clinicdb', repo_type='dataset', local_dir='data/raw/CVC-ClinicDB', allow_patterns=['*.png'])"
+python -m scripts.make_splits          # data/splits/*.csv (800 / 100 / 100, graine 42)
 ```
 
-## Commandes
+## Lancer le projet
 
 ```bash
 python -m src.train --config configs/e2_unet_aug.yaml
-python -m src.evaluate --config configs/e2_unet_aug.yaml --split test      # ou val, cvc ; --tta ; --min-area N
+python -m src.evaluate --config configs/e2_unet_aug.yaml --split test      # ou val, cvc ; options --tta, --min-area N
 python -m scripts.make_figures
 python -m scripts.inspect_masks                                           # valeurs des masques bruts
 python -m scripts.print_shapes && python -m scripts.make_schema            # architecture
 python -m app.app                                                          # démo Gradio
 python -m scripts.frames_to_video && python -m scripts.predict_video       # vidéo
 ```
-Les poids (`checkpoints/`) ne sont pas dans le dépôt : pour lancer la démo ou l'évaluation, entraînez d'abord les modèles (`src.train` sur E2 et E4 : environ 36 min et 27 min sur une RTX 3050 Ti, d'après `results/logs/`). La publication des poids sur Hugging Face n'est pas faite pour l'instant. Chaque dossier de checkpoint contient chaque dossier contient `meta.json` (modèle et taille d'entraînement, relue à l'inférence).
 
-**Notebooks** (`notebooks/01_exploration.ipynb`, `02_results_analysis.ipynb`) : lancer Jupyter depuis le `.venv` activé. Pour les exécuter en ligne de commande : `python -m nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipynb` (et non `python -m jupyter nbconvert`, qui appelle le Python système — voir D5).
+Les poids (`checkpoints/`) ne sont pas dans le dépôt. Pour lancer la démo ou l'évaluation, il faut d'abord entraîner les modèles E2 et E4 avec `src.train` : environ 36 min et 27 min sur une RTX 3050 Ti, d'après `results/logs/`. Chaque dossier de checkpoint contient un `meta.json` (modèle et taille d'entraînement), relu à l'inférence.
 
-## Reproductibilité
-Graine 42, découpages commités (`data/splits/`), une config YAML par expérience (`configs/`), versions figées. Les journaux d'entraînement sont dans `results/logs/`. L'AMP est utilisé sur GPU : les résultats peuvent varier légèrement d'un matériel à l'autre.
+**Notebooks** (`notebooks/01_exploration.ipynb`, `02_results_analysis.ipynb`) : lancez Jupyter depuis le `.venv` activé. En ligne de commande : `python -m nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipynb`. Évitez `python -m jupyter nbconvert`, qui appelle le Python du système (voir D5 dans `docs/DIFFICULTES.md`).
 
-## Structure
-`configs/ data/{raw,splits}/ src/ scripts/ app/ notebooks/ checkpoints/ results/{logs,figures}/ docs/{architecture.md,architecture_schema.png,DIFFICULTES.md,captures/}` — voir `docs/architecture.md` (dimensions des tenseurs) et `docs/DIFFICULTES.md`.
+## Reproduire nos résultats
+
+Graine 42, découpages commités (`data/splits/`), une config YAML par expérience (`configs/`), versions figées (`requirements-lock.txt`). Les journaux d'entraînement sont dans `results/logs/`. Sur GPU nous utilisons la précision mixte (AMP) : vous pouvez donc obtenir des chiffres très légèrement différents d'un matériel à l'autre.
+
+## Organisation du dépôt
+
+`configs/` (une config par expérience) · `data/{raw,splits}/` (les images ne sont pas versionnées) · `src/` (modèles, perte, métriques, entraînement) · `scripts/` · `app/` (démo Gradio) · `notebooks/` · `checkpoints/` (non versionné) · `results/{logs,figures}/` · `docs/{architecture.md, architecture_schema.png, DIFFICULTES.md, captures/}`.
+
+Le fichier **`docs/DIFFICULTES.md`** raconte honnêtement les problèmes que nous avons rencontrés (erreur SSL au téléchargement, mémoire saturée, taille d'image différente entre GPU et CPU, masques JPEG avec des valeurs parasites...) et comment nous les avons réglés.
 
 ## Références
+
 U-Net (Ronneberger et al., 2015) · ResNet (He et al., 2016) · SegFormer (Xie et al., 2021) · Kvasir-SEG (Jha et al., 2020) · CVC-ClinicDB (Bernal et al., 2015) · PraNet (Fan et al., 2020) · segmentation_models_pytorch · Albumentations.
 
 Articles consultés pour la comparaison (valeurs relues dans les PDF originaux) :
@@ -110,5 +132,10 @@ Articles consultés pour la comparaison (valeurs relues dans les PDF originaux) 
 - Fan et al., *PraNet: Parallel Reverse Attention Network for Polyp Segmentation*, MICCAI 2020 — https://arxiv.org/abs/2006.11392
 - Zhou et al., *UNet++: A Nested U-Net Architecture for Medical Image Segmentation*, IEEE TMI, 2019 (cité via PraNet).
 
+## Auteurs
+
+Projet réalisé par **belkissmili** (compte GitHub), dans le cadre du cours de Vision par ordinateur avancée, 3ᵉ année d'ingénieur.
+
 ## Licence
-Code sous licence MIT. Les jeux de données ont leurs propres licences (voir ci-dessus).
+
+Code sous licence MIT. Les jeux de données gardent leurs propres licences (voir plus haut).
