@@ -17,7 +17,7 @@ def main():
     ap.add_argument("--output", default=str(ROOT / "results" / "cvc_prediction.mp4"))
     ap.add_argument("--exp", default="e2_unet_aug")
     a = ap.parse_args()
-    cfg = load_config(ROOT / "configs" / f"{a.exp}.yaml"); dev = torch.device(cfg["device"])
+    cfg = load_config(ROOT / "configs" / f"{a.exp}.yaml", inference=True); dev = torch.device(cfg["device"])
     model = build_model(cfg["model"], pretrained=False).to(dev)
     model.load_state_dict(torch.load(ROOT / "checkpoints" / a.exp / "best.pth", map_location=dev))
     cap = cv2.VideoCapture(a.input)

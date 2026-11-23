@@ -18,7 +18,7 @@ _cache = {}
 def get_model(label):
     """Charge (et met en cache) le modele choisi."""
     if label not in _cache:
-        exp = MODELS[label]; cfg = load_config(ROOT / "configs" / f"{exp}.yaml")
+        exp = MODELS[label]; cfg = load_config(ROOT / "configs" / f"{exp}.yaml", inference=True)
         m = build_model(cfg["model"], pretrained=False).to(DEVICE)
         m.load_state_dict(torch.load(ROOT / "checkpoints" / exp / "best.pth", map_location=DEVICE))
         _cache[label] = (m.eval(), cfg["img_size"])

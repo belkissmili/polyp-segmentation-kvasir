@@ -1,0 +1,15 @@
+[e4_segformer_aug] ep 30 loss 0.0605/0.0927 dice val 0.9021 iou 0.8384 (42s)
+[e4_segformer_aug] ep 31 loss 0.0604/0.0861 dice val 0.9063 iou 0.8450 (42s)
+[e4_segformer_aug] ep 32 loss 0.0589/0.0903 dice val 0.9042 iou 0.8446 (49s)
+[e4_segformer_aug] ep 33 loss 0.0610/0.0871 dice val 0.9058 iou 0.8453 (41s)
+[e4_segformer_aug] ep 34 loss 0.0586/0.0860 dice val 0.9069 iou 0.8449 (42s)
+[e4_segformer_aug] ep 35 loss 0.0589/0.0954 dice val 0.8964 iou 0.8311 (42s)
+[e4_segformer_aug] ep 36 loss 0.0589/0.0894 dice val 0.9034 iou 0.8412 (43s)
+[e4_segformer_aug] ep 37 loss 0.0580/0.0873 dice val 0.9046 iou 0.8422 (43s)
+Early stopping (patience 10).
+Meilleur Dice val : 0.9118 | duree : 27.0 min
+--- notification systeme (copiee du journal de session) ---
+Background command "Wait for E4 completion" was stopped because the system is running low on memory
+--- E3 avec num_workers=2 : 1re epoque / duree ---
+[e3_unet_bce] ep 01 loss 0.4649/0.3386 dice val 0.7310 iou 0.6030 (51s)
+Meilleur Dice val : 0.9142 | duree : 24.5 min

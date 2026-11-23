@@ -28,7 +28,7 @@ def barres(m):
 
 
 def predire(exp):
-    cfg = load_config(ROOT / "configs" / f"{exp}.yaml"); dev = torch.device(cfg["device"])
+    cfg = load_config(ROOT / "configs" / f"{exp}.yaml", inference=True); dev = torch.device(cfg["device"])
     model = build_model(cfg["model"], pretrained=False).to(dev)
     model.load_state_dict(torch.load(ROOT / "checkpoints" / exp / "best.pth", map_location=dev))
     return model, cfg["img_size"], dev

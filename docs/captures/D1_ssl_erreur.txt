@@ -1,0 +1,11 @@
+D1 - Echec SSL au telechargement de Kvasir-SEG
+
+[AVANT - texte copie tel quel de la sortie observee pendant la session, Python 3.12.10 / Windows 11]
+Echec (<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>). Telechargez manuellement kvasir-seg.zip depuis https://datasets.simula.no/kvasir-seg/ et placez-le dans E:\polyp-seg\data\raw
+
+[Remarque honnete] Le 23/11/2026, la meme commande urllib.request.urlretrieve(...) NE reproduit PLUS l'erreur
+(le telechargement reussit). Cause non verifiee ; hypothese : certificat intermediaire desormais present dans le
+magasin Windows apres l'appel a curl. L'erreur d'origine n'est donc pas reproductible aujourd'hui.
+
+[APRES - sortie reelle de scripts/download_data.py, 23/11/2026]
+E:\polyp-seg\data\raw\Kvasir-SEG: 1000 images, 1000 masques

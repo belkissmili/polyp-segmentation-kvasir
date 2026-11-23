@@ -55,7 +55,7 @@ def main():
     ap.add_argument("--min-area", type=int, default=0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
-    evaluate(load_config(a.config), a.split, a.tta, a.min_area, a.tag)
+    evaluate(load_config(a.config, inference=True), a.split, a.tta, a.min_area, a.tag)
 
 
 if __name__ == "__main__":

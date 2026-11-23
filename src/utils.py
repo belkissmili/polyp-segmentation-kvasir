@@ -1,4 +1,5 @@
 """Fonctions utilitaires : graines, chemins, profils matériels, configuration."""
+import json
 import random
 from pathlib import Path
 
@@ -30,10 +31,17 @@ def get_device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def load_config(path) -> dict:
-    """Charge un YAML de config et complete avec le profil gpu/cpu detecte."""
+def load_config(path, inference: bool = False) -> dict:
+    """Charge un YAML de config et complete avec le profil gpu/cpu detecte.
+
+    inference=True : la taille d'image est relue dans checkpoints/<exp>/meta.json (taille utilisee a
+    l'entrainement), pour eviter qu'un autre materiel n'impose une taille differente (cf. DIFFICULTES D6).
+    """
     cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     profile = dict(PROFILES["gpu" if torch.cuda.is_available() else "cpu"])
     profile.update({k: v for k, v in cfg.items() if v is not None})
     profile["device"] = str(get_device())
+    meta = ROOT / "checkpoints" / str(profile.get("name")) / "meta.json"
+    if inference and meta.exists():
+        profile["img_size"] = json.loads(meta.read_text(encoding="utf-8"))["img_size"]
     return profile

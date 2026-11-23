@@ -1,5 +1,6 @@
 """Entrainement : python -m src.train --config configs/<exp>.yaml"""
 import argparse
+import json
 import time
 
 import matplotlib
@@ -50,6 +51,7 @@ def main():
     (ROOT / "results" / "logs").mkdir(parents=True, exist_ok=True)
 
     size = cfg["img_size"]
+    (ckpt_dir / "meta.json").write_text(json.dumps({"model": cfg["model"], "img_size": size}), encoding="utf-8")
     tr = SegDataset(load_split("train"), get_train_transform(size, cfg["augment"]))
     va = SegDataset(load_split("val"), get_eval_transform(size))
     nw = cfg["num_workers"]
