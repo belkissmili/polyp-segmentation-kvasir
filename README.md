@@ -14,7 +14,7 @@ Nous avons mis face à face deux familles de modèles : un **U-Net avec encodeur
 - **Version : v1.0** (tag git).
 - **Commit de référence du code et des résultats : `ec354c2f07a629c4fc96c54b8fc65cf697bb8993`** (`ec354c2`). Tous les chiffres de ce document viennent des fichiers de `results/` à ce commit. Le tag `v1.0` est posé sur le commit suivant, qui ne change que ce README (un commit ne peut pas contenir son propre hash).
 - Pour retrouver exactement cette version : `git clone https://github.com/belkissmili/polyp-segmentation-kvasir.git` puis `git checkout v1.0`.
-- Poids des modèles : pas encore publiés.
+- Poids des modèles E2 et E4 : disponibles dans la [release v1.0](https://github.com/belkissmili/polyp-segmentation-kvasir/releases/tag/v1.0) (voir « Les poids » plus bas).
 
 ## Ce que nous avons trouvé
 
@@ -109,7 +109,22 @@ python -m app.app                                                          # dé
 python -m scripts.frames_to_video && python -m scripts.predict_video       # vidéo
 ```
 
-Les poids (`checkpoints/`) ne sont pas dans le dépôt. Pour lancer la démo ou l'évaluation, il faut d'abord entraîner les modèles E2 et E4 avec `src.train` : environ 36 min et 27 min sur une RTX 3050 Ti, d'après `results/logs/`. Chaque dossier de checkpoint contient un `meta.json` (modèle et taille d'entraînement), relu à l'inférence.
+### Les poids des modèles
+
+Les poids ne sont pas dans le dépôt, mais vous pouvez les télécharger depuis la [release v1.0](https://github.com/belkissmili/polyp-segmentation-kvasir/releases/tag/v1.0) sans rien réentraîner :
+
+```bash
+mkdir -p checkpoints/e2_unet_aug checkpoints/e4_segformer_aug
+gh release download v1.0 --repo belkissmili/polyp-segmentation-kvasir --dir checkpoints
+# puis, dans checkpoints/ : e2_best.pth -> e2_unet_aug/best.pth, e2_meta.json -> e2_unet_aug/meta.json,
+#                          e4_best.pth -> e4_segformer_aug/best.pth, e4_meta.json -> e4_segformer_aug/meta.json
+```
+
+Sans `gh`, téléchargez simplement les quatre fichiers depuis la page de la release et placez-les à la main comme indiqué. Chaque `meta.json` donne le modèle et la taille d'entraînement (352 px), relus à l'inférence.
+
+**Ces poids sont fournis uniquement pour la recherche et l'enseignement**, conformément aux conditions d'utilisation de Kvasir-SEG sur lequel ils ont été entraînés. Citation du jeu de données : Jha D., Smedsrud P.H., Riegler M.A., Halvorsen P., de Lange T., Johansen D., Johansen H.D., *Kvasir-SEG: A Segmented Polyp Dataset*, MMM 2020, https://datasets.simula.no/kvasir-seg/.
+
+Si vous préférez réentraîner : `src.train` sur E2 et E4 prend environ 36 min et 27 min sur une RTX 3050 Ti, d'après `results/logs/`.
 
 **Notebooks** (`notebooks/01_exploration.ipynb`, `02_results_analysis.ipynb`) : lancez Jupyter depuis le `.venv` activé. En ligne de commande : `python -m nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipynb`. Évitez `python -m jupyter nbconvert`, qui appelle le Python du système (voir D5 dans `docs/DIFFICULTES.md`).
 
