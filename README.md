@@ -149,7 +149,7 @@ Articles consultés pour la comparaison (valeurs relues dans les PDF originaux) 
 
 ## Auteurs
 
-Projet réalisé par **belkissmili** (compte GitHub), dans le cadre du cours de Vision par ordinateur avancée, 3ᵉ année d'ingénieur.
+Projet réalisé par **Belkiss MILI** (compte GitHub : `belkissmili`), dans le cadre du cours de Vision par ordinateur avancée, 3ᵉ année d'ingénieur.
 
 ## Licence
 
