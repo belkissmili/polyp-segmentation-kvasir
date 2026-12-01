@@ -92,7 +92,7 @@ Les versions exactes que j'ai utilisées sont dans `requirements-lock.txt` (torc
 Je ne redistribue **aucune image** : il faut les télécharger vous-même depuis leur source. Elles ne sont pas dans ce dépôt.
 
 - **Kvasir-SEG** (1000 images + masques) : https://datasets.simula.no/kvasir-seg/ — usage recherche et enseignement. Jha et al., MMM 2020.
-- **CVC-ClinicDB** (612 images, utilisé uniquement en test externe) : miroir https://huggingface.co/datasets/berkaytrhn/cvc-clinicdb. Bernal et al., 2015. Licence : la page du miroir indique « cvc-clinicdb-research-use » (« Released for research use »), une licence non standard sans texte joint. D'après les conditions du CVC (Barcelone) relevées par une recherche web, l'usage serait limité à la recherche et à l'enseignement, sans usage commercial, avec citation de Bernal et al. (2015). Je n'ai pas pu lire la page officielle ni l'accord du CVC (accès refusé), donc je ne peux pas le garantir : vérifiez avant toute réutilisation.
+- **CVC-ClinicDB** (612 images, utilisé uniquement en test externe) : miroir https://huggingface.co/datasets/berkaytrhn/cvc-clinicdb. Bernal et al., 2015. Licence : d'après la page officielle (https://polyp.grand-challenge.org/CVCClinicDB/), l'usage est restreint à la recherche et à l'enseignement et interdit à des fins commerciales. Les images originales appartiennent à l'Hospital Clinic de Barcelone et les masques au Computer Vision Center de Barcelone. Il faut citer : Bernal et al., *WM-DOVA maps for accurate polyp highlighting in colonoscopy*, Computerized Medical Imaging and Graphics, 43, 99-111, 2015.
 
 ```bash
 python scripts/download_data.py        # Kvasir-SEG -> data/raw/
