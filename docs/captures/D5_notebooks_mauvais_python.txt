@@ -1,0 +1,22 @@
+D5 - notebooks executes avec le mauvais Python (23/11/2026)
+
+[AVANT - messages d'erreur tels que consignes dans docs/DIFFICULTES.md]
+ModuleNotFoundError: No module named 'cv2'
+jupyter_client.kernelspec.NoSuchKernel: No such kernel named polyp-seg
+File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\site-packages\jupyter_client\manager.py" ...
+
+[Remarque honnete] Texte repris du journal DIFFICULTES.md : je n'ai pas garde de capture de l'epoque
+et je n'ai pas recree l'erreur volontairement.
+
+[CAUSE]
+.venv\Scripts\python.exe -m jupyter nbconvert n'execute pas le code du .venv : "python -m jupyter" renvoie vers
+l'executable jupyter-nbconvert trouve dans le PATH, donc celui du Python systeme, qui n'a pas OpenCV
+et ne voit pas le noyau enregistre dans le .venv.
+
+[SOLUTION RETENUE]
+.venv\Scripts\python.exe -m ipykernel install --prefix .venv --name polyp-seg
+.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipynb
+
+[APRES]
+Les deux notebooks s'executent sans erreur (0 cellule en erreur ; sorties enregistrees dans
+notebooks/01_exploration.ipynb et notebooks/02_results_analysis.ipynb).

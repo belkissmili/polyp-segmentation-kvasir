@@ -68,7 +68,7 @@ SyntaxError: unterminated string literal (detected at line 32)
 
 **4. Solutions** : abandon des remplacements partiels ; réécriture complète et propre du fichier.
 
-**5. Résultat** : `python -m scripts.print_shapes` s'exécute ; `docs/architecture.md` contient 4 sections (U-Net et SegFormer, à 352 et 256 px). Les dimensions du U-Net à 256 px (3×256×256 → 64×128×128 → 64×64×64 → 128×32×32 → 256×16×16 → 512×8×8 → décodeur 256×16×16 → 128×32×32 → 64×64×64 → 32×128×128 → 16×256×256 → 1×256×256) **confirment exactement** celles du cahier des charges. Ces erreurs ont été consignées après la correction.
+**5. Résultat** : `python -m scripts.print_shapes` s'exécute ; `docs/architecture.md` contient 4 sections (U-Net et SegFormer, à 352 et 256 px). Les dimensions du U-Net à 256 px (3×256×256 → 64×128×128 → 64×64×64 → 128×32×32 → 256×16×16 → 512×8×8 → décodeur 256×16×16 → 128×32×32 → 64×64×64 → 32×128×128 → 16×256×256 → 1×256×256) **confirment exactement** celles du cahier des charges. Ces erreurs ont été consignées après la correction. **Capture** : `docs/captures/D4_print_shapes_erreurs_edition.txt`.
 
 ## Notes sur les données
 Valeurs uniques des masques bruts (`python -m scripts.inspect_masks` → `results/mask_values.txt`) : Kvasir-SEG (masques JPEG) a 19 valeurs distinctes, et les 1000 masques contiennent des valeurs intermédiaires (0 < v < 255), en moyenne 0,77 % des pixels. CVC-ClinicDB (PNG) a 114 valeurs distinctes et 138 masques sur 612 contiennent des valeurs intermédiaires (0,14 % des pixels). Le seuil à 127 est donc nécessaire pour obtenir des masques binaires {0,1}.
@@ -87,7 +87,7 @@ File "C:\Users\ASUS\AppData\Local\Programs\Python\Python312\Lib\site-packages\ju
 
 **4. Solutions envisagées** : installer OpenCV dans le Python système (rejeté : pollue l'environnement et casse la reproductibilité) ; enregistrer un noyau global (rejeté : modifie la configuration utilisateur). **Retenu** : noyau installé dans le `.venv` (`ipykernel install --prefix .venv --name polyp-seg`) et appel direct `.venv\Scripts\python.exe -m nbconvert --execute --ExecutePreprocessor.kernel_name=polyp-seg`.
 
-**5. Résultat** : les deux notebooks s'exécutent sans erreur (0 cellule en erreur, 6 et 14 sorties enregistrées). Dans le README : lancer Jupyter depuis le `.venv` activé.
+**5. Résultat** : les deux notebooks s'exécutent sans erreur (0 cellule en erreur, 6 et 14 sorties enregistrées). Dans le README : lancer Jupyter depuis le `.venv` activé. **Capture** : `docs/captures/D5_notebooks_mauvais_python.txt`.
 
 ## D6 — Taille d'entrée incohérente entre entraînement (GPU) et inférence (CPU) (23/11/2026)
 **1. Problème** : en testant le projet sans GPU, l'évaluation donne des résultats nettement plus faibles.
@@ -108,7 +108,7 @@ E2 validation, CPU (256 px, avant correctif): Dice 0,8911 | IoU 0,8297   (ligne 
 avant correctif : Dice 0,8911 | IoU 0,8297   (256 px)
 apres correctif : Dice 0,9220 | IoU 0,8682   (352 px lu dans meta.json) = identique au GPU
 ```
-Temps d'inférence CPU : ~127 ms/image (contre ~14 ms sur GPU). Le problème est résolu pour l'évaluation, la vidéo et la démo.
+Temps d'inférence CPU : ~127 ms/image (contre ~14 ms sur GPU). Le problème est résolu pour l'évaluation, la vidéo et la démo. **Capture** : `docs/captures/D6_taille_entree_cpu.txt`.
 
 *Incident de manipulation (23/11/2026)* : en dédoublonnant `results/metrics.csv` sur (`experiment`, `split`), j'ai supprimé par erreur 4 lignes légitimes (les variantes TTA/min-area de la validation partagent le même nom `e2_unet_aug_val_probe`). Fichier restauré depuis `git show HEAD:results/metrics.csv` puis complété avec les 2 lignes CPU : 14 + 2 = 16 lignes, aucune valeur modifiée.
 

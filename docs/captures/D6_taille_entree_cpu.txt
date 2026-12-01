@@ -1,0 +1,22 @@
+D6 - taille d'entree incoherente entre entrainement (GPU) et inference (CPU)
+
+[AVANT - journal observe avec CUDA_VISIBLE_DEVICES=-1, E2, validation, 100 images]
+load_config -> cuda: False | device: cpu | img_size: 256 | batch: 4 | amp: False | workers: 2
+
+[Mesures reelles, results/metrics.csv]
+experiment                          split  n    dice    iou     temps/image
+e2_unet_aug_val_probe (GPU, 352 px)  val   100  0.9220  0.8682  13.8 ms
+e2_unet_aug_cpu_avant_correctif      val   100  0.8911  0.8297  69.5 ms   <- 256 px au lieu de 352 px
+e2_unet_aug_cpu_apres_correctif      val   100  0.9220  0.8682  126.8 ms  <- 352 px relu dans meta.json
+
+[CAUSE]
+load_config() choisit la taille d'image d'apres le materiel (profil CPU = 256 px), alors que les poids ont ete
+entraines a 352 px (profil GPU). L'evaluation, la video et la demo relisaient cette taille.
+
+[SOLUTION RETENUE]
+src/train.py ecrit checkpoints/<exp>/meta.json (modele + taille d'entrainement) ; l'inference
+(load_config(..., inference=True)) relit cette taille.
+
+[APRES]
+Dice CPU = 0.9220 = Dice GPU. Le probleme est resolu pour l'evaluation, la video et la demo.
+Cout : environ 127 ms par image sur CPU, contre environ 14 ms sur GPU.

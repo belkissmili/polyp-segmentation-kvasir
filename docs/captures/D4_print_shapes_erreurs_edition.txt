@@ -1,0 +1,24 @@
+D4 - deux erreurs d'edition de scripts/print_shapes.py (23/11/2026)
+
+[AVANT - messages d'erreur tels que consignes dans docs/DIFFICULTES.md]
+NameError: name 'SIZE' is not defined        (print_shapes.py, ligne 33, dans main)
+SyntaxError: unterminated string literal (detected at line 32)
+
+[Remarque honnete] Ces messages ont ete releves pendant le travail puis consignes apres la correction.
+Je n'ai pas conserve de capture d'ecran de l'epoque et je n'ai pas recree volontairement les erreurs
+(le script a ete reecrit en entier depuis).
+
+[CAUSES]
+(a) remplacement de texte applique a moitie : la signature de trace() avait change (SIZE devenu parametre),
+    mais pas le corps de main ;
+(b) ma reparation par script a mal echappe les retours a la ligne, ce qui a coupe une chaine en deux lignes.
+
+[APRES - sortie actuelle de python -m scripts.print_shapes, extrait de docs/architecture.md, U-Net 256 px]
+| entree | (3, 256, 256) |
+| encodeur etage 1 | (64, 128, 128) |
+| encodeur etage 2 | (64, 64, 64) |
+| encodeur etage 3 | (128, 32, 32) |
+| encodeur etage 4 | (256, 16, 16) |
+| encodeur etage 5 | (512, 8, 8) |
+| sortie finale (logits) | (1, 256, 256) |
+Ces dimensions sont celles attendues par le cahier des charges.
