@@ -70,6 +70,10 @@ Les autres figures (courbes d'apprentissage, meilleurs et pires cas, cartes d'er
 
 **Vérification sur CPU** : l'évaluation de E2 sur CPU donne exactement les mêmes scores qu'avec le GPU (validation : Dice 0,9220), à ~127 ms par image au lieu de ~14 ms (`results/metrics.csv`, lignes `*_cpu_*`, et `docs/DIFFICULTES.md` D6). Nous n'avons **pas testé sous Linux** : le code utilise `pathlib` et aucun chemin en dur, mais ce n'est pas vérifié.
 
+## La démo en vidéo
+
+L'application Gradio permet de déposer une image de coloscopie, de choisir le modèle (U-Net ou SegFormer), puis de voir le contour du polype, le masque et la surface détectée. Si vous ne pouvez pas la lancer, [`results/demo_gradio.mp4`](results/demo_gradio.mp4) (environ 25 secondes) montre trois essais à la suite : U-Net, SegFormer, puis U-Net avec TTA. La vidéo est un peu saccadée, car elle est faite de captures d'écran assemblées. Deux autres vidéos montrent la prédiction sur une séquence de CVC-ClinicDB : `results/cvc_input.mp4` (l'entrée) et `results/cvc_prediction.mp4` (la sortie).
+
 ## Installation (testé sous Windows avec GPU ; CPU possible)
 
 ```bash
