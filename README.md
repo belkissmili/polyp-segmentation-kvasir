@@ -1,11 +1,11 @@
 # Repérer les polypes colorectaux sur des images de coloscopie
 
-Un polype est une petite excroissance de la paroi du côlon. La plupart sont bénins, mais certains évoluent en cancer, d'où l'intérêt de les repérer tôt. Dans ce projet de Vision par ordinateur avancée (3ᵉ année d'ingénieur), nous avons appris à un réseau de neurones à **dessiner le contour d'un polype** sur une image de coloscopie.
+Un polype est une petite excroissance de la paroi du côlon. La plupart sont bénins, mais certains évoluent en cancer, d'où l'intérêt de les repérer tôt. Dans ce projet de Vision par ordinateur avancée (3ᵉ année d'ingénieur), j'ai appris à un réseau de neurones à **dessiner le contour d'un polype** sur une image de coloscopie.
 
 - **Entrée** : une image RGB de coloscopie.
 - **Sortie** : un masque binaire (1 = polype), une superposition masque + contour, et la surface du polype en % de l'image.
 
-Nous avons mis face à face deux familles de modèles : un **U-Net avec encodeur ResNet34** (réseau convolutif, la référence classique) et un **SegFormer MiT-B0** (Transformer, plus récent et plus léger), pour voir lequel s'en sort le mieux, et surtout **pourquoi**.
+J'ai mis face à face deux familles de modèles : un **U-Net avec encodeur ResNet34** (réseau convolutif, la référence classique) et un **SegFormer MiT-B0** (Transformer, plus récent et plus léger), pour voir lequel s'en sort le mieux, et surtout **pourquoi**.
 
 > **C'est un outil de recherche et d'enseignement, pas un dispositif médical.** Il ne doit jamais servir à poser un diagnostic.
 
@@ -16,9 +16,9 @@ Nous avons mis face à face deux familles de modèles : un **U-Net avec encodeur
 - Pour retrouver exactement cette version : `git clone https://github.com/belkissmili/polyp-segmentation-kvasir.git` puis `git checkout v1.0`.
 - Poids des modèles E2 et E4 : disponibles dans la [release v1.0](https://github.com/belkissmili/polyp-segmentation-kvasir/releases/tag/v1.0) (voir « Les poids » plus bas).
 
-## Ce que nous avons trouvé
+## Ce que j'ai trouvé
 
-Nous avons testé six expériences (E1 à E6). Toutes les évaluations sont faites sur les **100 images de test de Kvasir-SEG** (graine 42, seuil 0,5), avec des prédictions remises à la taille d'origine de l'image, sauf E6 qui utilise un autre jeu de données. Le **Dice** et l'**IoU** mesurent le recouvrement entre le masque prédit et celui du médecin : 1 = identiques, 0 = rien en commun.
+J'ai testé six expériences (E1 à E6). Toutes les évaluations sont faites sur les **100 images de test de Kvasir-SEG** (graine 42, seuil 0,5), avec des prédictions remises à la taille d'origine de l'image, sauf E6 qui utilise un autre jeu de données. Le **Dice** et l'**IoU** mesurent le recouvrement entre le masque prédit et celui du médecin : 1 = identiques, 0 = rien en commun.
 
 | Exp. | Modèle | Perte | Augmentations | Dice | IoU | Précision | Rappel | Temps/image* |
 |---|---|---|---|---|---|---|---|---|
@@ -32,11 +32,11 @@ Nous avons testé six expériences (E1 à E6). Toutes les évaluations sont fait
 
 **Objectifs** : Dice ≥ 0,85 et IoU ≥ 0,75. Ils sont **atteints** (E2 : 0,885 / 0,823).
 
-**E6, test externe** : nous avons aussi essayé les modèles, sans réentraînement, sur **CVC-ClinicDB** (612 images d'une autre source). E2 obtient un Dice de 0,844 (IoU 0,770), E4 un Dice de 0,837 (IoU 0,758). On perd environ 0,04 de Dice par rapport à Kvasir-SEG : le modèle généralise plutôt bien, avec un décalage de domaine modéré.
+**E6, test externe** : j'ai aussi essayé les modèles, sans réentraînement, sur **CVC-ClinicDB** (612 images d'une autre source). E2 obtient un Dice de 0,844 (IoU 0,770), E4 un Dice de 0,837 (IoU 0,758). On perd environ 0,04 de Dice par rapport à Kvasir-SEG : le modèle généralise plutôt bien, avec un décalage de domaine modéré.
 
 ![Comparaison des expériences](results/figures/comparaison_modeles.png)
 
-### Ce que nous en retenons, sans enjoliver
+### Ce que j'en retiens, sans enjoliver
 
 - **Les augmentations de données font le plus gros effet** (E1 → E2 : +0,046 de Dice). Avec seulement 800 images d'entraînement, montrer des versions retournées, tournées ou éclaircies des mêmes images aide beaucoup.
 - **BCE+Dice vaut mieux que BCE seule** (+0,018). Le Dice pousse le modèle à bien couvrir le polype entier, et pas seulement à classer les pixels un par un.
@@ -54,21 +54,21 @@ Les autres figures (courbes d'apprentissage, meilleurs et pires cas, cartes d'er
 | U-Net (Ronneberger et al., 2015), rapporté par PraNet ² | 0,818 | 0,746 | non précisée | Kvasir + CVC-ClinicDB, 80 / 10 / 10 % |
 | U-Net++ (Zhou et al., 2019), rapporté par PraNet ² | 0,821 | 0,743 | non précisée | Kvasir + CVC-ClinicDB, 80 / 10 / 10 % |
 | PraNet (Fan et al., MICCAI 2020) ² | 0,898 | 0,840 | 352×352 | Kvasir + CVC-ClinicDB, 80 / 10 / 10 % |
-| **Notre E2** (U-Net ResNet34 + aug.) | **0,885** | **0,823** | 352×352 | Kvasir-SEG seul, 800 / 100 / 100, graine 42 |
-| **Notre E4** (SegFormer B0 + aug.) | 0,884 | 0,818 | 352×352 | Kvasir-SEG seul, 800 / 100 / 100, graine 42 |
+| **Mon E2** (U-Net ResNet34 + aug.) | **0,885** | **0,823** | 352×352 | Kvasir-SEG seul, 800 / 100 / 100, graine 42 |
+| **Mon E4** (SegFormer B0 + aug.) | 0,884 | 0,818 | 352×352 | Kvasir-SEG seul, 800 / 100 / 100, graine 42 |
 
 ¹ Jha et al., *Kvasir-SEG: A Segmented Polyp Dataset*, MMM 2020, Tableau 1, ligne « Test » : Dice 0,787763, IoU moyen 0,777771 (arXiv 1911.07069).
-² Fan et al., *PraNet: Parallel Reverse Attention Network for Polyp Segmentation*, MICCAI 2020, Tableau 1, colonne Kvasir : mean Dice / mean IoU (arXiv 2006.11392). Valeurs relues dans l'article original ; elles sont identiques à celles du tableau reproduit sur [PMC9867760](https://pmc.ncbi.nlm.nih.gov/articles/PMC9867760/table/Tab2), page que nous n'avons pas pu ouvrir (contrôle anti-robot).
+² Fan et al., *PraNet: Parallel Reverse Attention Network for Polyp Segmentation*, MICCAI 2020, Tableau 1, colonne Kvasir : mean Dice / mean IoU (arXiv 2006.11392). Valeurs relues dans l'article original ; elles sont identiques à celles du tableau reproduit sur [PMC9867760](https://pmc.ncbi.nlm.nih.gov/articles/PMC9867760/table/Tab2), page que je n'ai pas pu ouvrir (contrôle anti-robot).
 
 **Il faut lire ce tableau avec prudence**, il n'est qu'indicatif :
-- Les découpages ne sont pas les mêmes. Chaque article tire au hasard ses 10 % de test (graine non publiée) ; nous avons nos propres 100 images, tirées avec la graine 42.
+- Les découpages ne sont pas les mêmes. Chaque article tire au hasard ses 10 % de test (graine non publiée) ; j'ai mes propres 100 images, tirées avec la graine 42.
 - Avec ~100 images de test, l'erreur standard sur le Dice est d'environ 0,017 : des écarts de quelques millièmes ne sont pas significatifs.
-- D'après l'article de PraNet, les images de Kvasir et de CVC-ClinicDB y sont découpées ensemble. Nous n'entraînons que sur Kvasir-SEG, et nos tailles d'entrée, augmentations et pertes sont différentes.
-- Nous calculons le Dice et l'IoU image par image, à la taille d'origine, puis nous faisons la moyenne. Les autres articles ne précisent pas toujours leur calcul.
+- D'après l'article de PraNet, les images de Kvasir et de CVC-ClinicDB y sont découpées ensemble. Je n'entraîne que sur Kvasir-SEG, et mes tailles d'entrée, augmentations et pertes sont différentes.
+- Je calcule le Dice et l'IoU image par image, à la taille d'origine, puis je fais la moyenne. Les autres articles ne précisent pas toujours leur calcul.
 
-**Ce que nous ne comparons pas** : notre E6 sur CVC-ClinicDB est un test **externe** (aucune de ses images n'a servi à l'entraînement). Dans le protocole de PraNet, ce jeu entre dans l'entraînement et le test ; leurs scores sur ClinicDB ne sont donc pas comparables aux nôtres, et nous ne les reproduisons pas.
+**Ce que je ne compare pas** : mon E6 sur CVC-ClinicDB est un test **externe** (aucune de ses images n'a servi à l'entraînement). Dans le protocole de PraNet, ce jeu entre dans l'entraînement et le test ; leurs scores sur ClinicDB ne sont donc pas comparables aux miens, et je ne les reproduis pas.
 
-**Vérification sur CPU** : l'évaluation de E2 sur CPU donne exactement les mêmes scores qu'avec le GPU (validation : Dice 0,9220), à ~127 ms par image au lieu de ~14 ms (`results/metrics.csv`, lignes `*_cpu_*`, et `docs/DIFFICULTES.md` D6). Nous n'avons **pas testé sous Linux** : le code utilise `pathlib` et aucun chemin en dur, mais ce n'est pas vérifié.
+**Vérification sur CPU** : l'évaluation de E2 sur CPU donne exactement les mêmes scores qu'avec le GPU (validation : Dice 0,9220), à ~127 ms par image au lieu de ~14 ms (`results/metrics.csv`, lignes `*_cpu_*`, et `docs/DIFFICULTES.md` D6). Je n'ai **pas testé sous Linux** : le code utilise `pathlib` et aucun chemin en dur, mais ce n'est pas vérifié.
 
 ## La démo en vidéo
 
@@ -85,14 +85,14 @@ pip install -r requirements.txt
 python scripts/check_env.py
 ```
 
-Les versions exactes que nous avons utilisées sont dans `requirements-lock.txt` (torch 2.6.0+cu124, segmentation-models-pytorch 0.6.0, albumentations 2.0.8, Python 3.12.10).
+Les versions exactes que j'ai utilisées sont dans `requirements-lock.txt` (torch 2.6.0+cu124, segmentation-models-pytorch 0.6.0, albumentations 2.0.8, Python 3.12.10).
 
 ## Les données
 
-Nous ne redistribuons **aucune image** : il faut les télécharger vous-même depuis leur source. Elles ne sont pas dans ce dépôt.
+Je ne redistribue **aucune image** : il faut les télécharger vous-même depuis leur source. Elles ne sont pas dans ce dépôt.
 
 - **Kvasir-SEG** (1000 images + masques) : https://datasets.simula.no/kvasir-seg/ — usage recherche et enseignement. Jha et al., MMM 2020.
-- **CVC-ClinicDB** (612 images, utilisé uniquement en test externe) : miroir https://huggingface.co/datasets/berkaytrhn/cvc-clinicdb. Bernal et al., 2015. Nous n'avons pas vérifié sa licence : consultez la page du jeu de données avant toute réutilisation.
+- **CVC-ClinicDB** (612 images, utilisé uniquement en test externe) : miroir https://huggingface.co/datasets/berkaytrhn/cvc-clinicdb. Bernal et al., 2015. Je n'ai pas vérifié sa licence : consultez la page du jeu de données avant toute réutilisation.
 
 ```bash
 python scripts/download_data.py        # Kvasir-SEG -> data/raw/
@@ -132,15 +132,15 @@ Si vous préférez réentraîner : `src.train` sur E2 et E4 prend environ 36 min
 
 **Notebooks** (`notebooks/01_exploration.ipynb`, `02_results_analysis.ipynb`) : lancez Jupyter depuis le `.venv` activé. En ligne de commande : `python -m nbconvert --to notebook --execute --inplace notebooks/01_exploration.ipynb`. Évitez `python -m jupyter nbconvert`, qui appelle le Python du système (voir D5 dans `docs/DIFFICULTES.md`).
 
-## Reproduire nos résultats
+## Reproduire mes résultats
 
-Graine 42, découpages commités (`data/splits/`), une config YAML par expérience (`configs/`), versions figées (`requirements-lock.txt`). Les journaux d'entraînement sont dans `results/logs/`. Sur GPU nous utilisons la précision mixte (AMP) : vous pouvez donc obtenir des chiffres très légèrement différents d'un matériel à l'autre.
+Graine 42, découpages commités (`data/splits/`), une config YAML par expérience (`configs/`), versions figées (`requirements-lock.txt`). Les journaux d'entraînement sont dans `results/logs/`. Sur GPU j'utilise la précision mixte (AMP) : vous pouvez donc obtenir des chiffres très légèrement différents d'un matériel à l'autre.
 
 ## Organisation du dépôt
 
 `configs/` (une config par expérience) · `data/{raw,splits}/` (les images ne sont pas versionnées) · `src/` (modèles, perte, métriques, entraînement) · `scripts/` · `app/` (démo Gradio) · `notebooks/` · `checkpoints/` (non versionné) · `results/{logs,figures}/` · `docs/{architecture.md, architecture_schema.png, DIFFICULTES.md, captures/}`.
 
-Le fichier **`docs/DIFFICULTES.md`** raconte honnêtement les problèmes que nous avons rencontrés (erreur SSL au téléchargement, mémoire saturée, taille d'image différente entre GPU et CPU, masques JPEG avec des valeurs parasites...) et comment nous les avons réglés.
+Le fichier **`docs/DIFFICULTES.md`** raconte honnêtement les problèmes que j'ai rencontrés (erreur SSL au téléchargement, mémoire saturée, taille d'image différente entre GPU et CPU, masques JPEG avec des valeurs parasites...) et comment je les ai réglés.
 
 ## Références
 
